@@ -5,7 +5,7 @@
    • Update berversi       → naikkan VERSION (pakai scripts/bump_version.py)
    Letakkan file ini di ROOT aplikasi (satu folder dengan index.html).
    ========================================================================== */
-const VERSION = 'kasir-visena-v1.0.0';            // ← NAIKKAN setiap kali file frontend berubah
+const VERSION = 'kasir-visena-v1.0.1';            // ← NAIKKAN setiap kali file frontend berubah
 const SPA = true;                        // true = 1 halaman (routing #), false = banyak halaman .html
 const OFFLINE_PAGE = 'offline.html';     // cadangan bila halaman belum pernah di-cache
 
@@ -15,16 +15,16 @@ const SHELL = [
   'index.html',
   'manifest.webmanifest',
   'offline.html',
-  'pwa.js?v=1.0.0',
-  'css/tw.css?v=1.0.0',
-  'css/app.css?v=1.0.0',
-  'js/config.js?v=1.0.0',
-  'js/icons.js?v=1.0.0',
-  'js/core.js?v=1.0.0',
-  'js/printer.js?v=1.0.0',
-  'js/pages.js?v=1.0.0',
-  'js/pages2.js?v=1.0.0',
-  'js/app.js?v=1.0.0',
+  'pwa.js?v=1.0.1',
+  'css/tw.css?v=1.0.1',
+  'css/app.css?v=1.0.1',
+  'js/config.js?v=1.0.1',
+  'js/icons.js?v=1.0.1',
+  'js/core.js?v=1.0.1',
+  'js/printer.js?v=1.0.1',
+  'js/pages.js?v=1.0.1',
+  'js/pages2.js?v=1.0.1',
+  'js/app.js?v=1.0.1',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',
@@ -62,7 +62,8 @@ self.addEventListener('message', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k)));
+    // Hanya hapus cache milik Kasir Visena versi lama — cache aplikasi lain di domain yang sama (mis. Kesh) tidak disentuh
+    await Promise.all(keys.filter((k) => k.indexOf('kasir-visena-') === 0 && k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
