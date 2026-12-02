@@ -1,0 +1,98 @@
+/* ============ Kasir Visena — gaya tambahan (di luar utilitas Tailwind) ============ */
+:root { --nav-h: 62px; --paper-w: 58mm; }
+html { -webkit-tap-highlight-color: transparent; }
+body { min-height: 100vh; }
+body.guest .app-only { display: none !important; }
+[hidden] { display: none !important; }
+button, a, input, select, textarea { touch-action: manipulation; }
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.bottom-safe { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+.page { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+.page.has-cartbar { padding-bottom: calc(var(--nav-h) + 96px + env(safe-area-inset-bottom)); }
+.page.has-actionbar { padding-bottom: calc(var(--nav-h) + 96px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) {
+  .page, .page.has-cartbar, .page.has-actionbar { padding-bottom: 32px; }
+  .page.has-actionbar { padding-bottom: 110px; }
+}
+body.guest .page { padding-bottom: 0; }
+
+/* ---------- Sidebar & navigasi bawah ---------- */
+.side-link { display: flex; align-items: center; gap: 12px; padding: 10px 24px; color: rgba(255,255,255,.8); font: 600 13px/18px "Plus Jakarta Sans", sans-serif; border-left: 3px solid transparent; transition: background .1s; }
+.side-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+.side-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.side-link.active { background: rgba(255,255,255,.1); color: #fff; border-left-color: #F6C430; }
+.side-link.active svg { color: #F6C430; }
+.bn-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 0; color: #5B6B78; font: 500 12px/16px "Plus Jakarta Sans", sans-serif; }
+.bn-ind { width: 24px; height: 4px; border-radius: 99px; margin-bottom: 2px; }
+.bn-link.active { color: #21384A; font-weight: 700; }
+.bn-link.active .bn-ind { background: #F6C430; }
+
+/* ---------- Tombol ---------- */
+button:disabled, button[aria-busy="true"] { cursor: not-allowed; }
+button:disabled:not([aria-busy="true"]) { opacity: .5; }
+[aria-busy="true"] { opacity: .85; pointer-events: none; }
+.press { transition: transform .1s ease-out; }
+.press:active { transform: scale(.97); }
+.spinner { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; flex-shrink: 0; }
+.spinner-dark { color: #21384A; width: 22px; height: 22px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Kartu & skeleton ---------- */
+.card { background: #fff; border: 1px solid #ECE3D3; border-radius: 16px; box-shadow: 0 2px 8px rgba(33,56,74,.08); }
+.sk { background: linear-gradient(90deg, #F3ECDF 25%, #FBF6EC 37%, #F3ECDF 63%); background-size: 400% 100%; animation: sk 1.3s ease infinite; border-radius: 8px; }
+@keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.flash { animation: flash .45s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(246,196,48,.9); } 100% { box-shadow: 0 0 0 10px rgba(246,196,48,0); } }
+
+/* ---------- Toast ---------- */
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 8px; max-width: 420px; width: 100%; padding: 10px 14px; border-radius: 12px; color: #fff; font: 600 13px/18px "Plus Jakarta Sans", sans-serif; box-shadow: 0 8px 24px rgba(33,56,74,.18); animation: tin .22s cubic-bezier(.2,0,0,1); }
+.toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+.toast-success { background: #1E6B34; } .toast-error { background: #DC2626; } .toast-info { background: #21384A; } .toast-warning { background: #EF7A2B; }
+@keyframes tin { from { transform: translateY(-8px); opacity: 0; } }
+
+/* ---------- Lembar bawah (bottom sheet) / dialog ---------- */
+.ov { position: fixed; inset: 0; z-index: 50; background: rgba(31,42,51,.45); display: flex; align-items: flex-end; justify-content: center; animation: fin .18s ease-out; }
+.sheet { background: #fff; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); animation: sup .22s cubic-bezier(.2,0,0,1); }
+.sheet-grip { width: 40px; height: 4px; border-radius: 99px; background: #ECE3D3; margin: 0 auto 10px; }
+@media (min-width: 640px) { .ov { align-items: center; } .sheet { border-radius: 20px; max-height: 88vh; } }
+@keyframes fin { from { opacity: 0; } } @keyframes sup { from { transform: translateY(24px); opacity: .6; } }
+
+/* ---------- Form ---------- */
+.inp { width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; background: #fff; border: 1px solid #ECE3D3; font: 400 14px/20px Inter, sans-serif; color: #1F2A33; }
+textarea.inp { height: auto; padding: 10px 12px; }
+select.inp { padding-right: 32px; }
+.inp:focus { outline: none; border-color: #21384A; box-shadow: 0 0 0 3px rgba(246,196,48,.4); }
+.inp.err { border: 2px solid #BA1A1A; }
+.lbl { display: block; margin-bottom: 4px; font: 500 14px/20px Inter, sans-serif; color: #21384A; }
+.lbl .req { color: #BA1A1A; }
+.seg { display: grid; gap: 4px; padding: 4px; border-radius: 12px; background: #FDF8EE; border: 1px solid #ECE3D3; }
+.seg > button { height: 36px; border-radius: 8px; font: 500 12px/16px "Plus Jakarta Sans", sans-serif; color: #5B6B78; }
+.seg > button.on { background: #F6C430; color: #21384A; font-weight: 700; }
+.chip { flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #ECE3D3; background: #fff; color: #5B6B78; font: 500 12px/16px "Plus Jakarta Sans", sans-serif; display: inline-flex; align-items: center; gap: 4px; }
+.chip.on { background: #F6C430; border-color: #F6C430; color: #21384A; font-weight: 700; }
+.switch { position: relative; width: 44px; height: 24px; border-radius: 99px; background: #ECE3D3; flex-shrink: 0; transition: background .1s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .1s; }
+.switch[aria-checked="true"] { background: #1E6B34; }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+:focus-visible { outline: 2px solid #F6C430; outline-offset: 2px; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+
+/* ---------- Struk ---------- */
+.rcpt { background: #fff; color: #111; font-family: "Courier New", ui-monospace, monospace; font-size: 12px; line-height: 1.35; padding: 14px 12px 10px; border: 1px solid #ECE3D3; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.rcpt .ln { white-space: pre; overflow: hidden; }
+.rcpt .b { font-weight: 700; }
+.rcpt .c { text-align: center; }
+.rcpt img { display: block; margin: 0 auto 4px; max-width: 46%; max-height: 72px; image-rendering: pixelated; }
+.rcpt-edge { display: block; width: 100%; height: 12px; color: #fff; }
+.rcpt-wrap { filter: drop-shadow(0 2px 8px rgba(33,56,74,.08)); }
+
+/* ---------- Cetak (hanya struk) ---------- */
+#print-area { display: none; }
+@media print {
+  body > *:not(#print-area) { display: none !important; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  #print-area { display: block !important; width: var(--paper-w); margin: 0; }
+  #print-area .rcpt { border: 0; border-radius: 0; padding: 2mm 1.5mm; font-size: 11px; }
+  #print-area .rcpt img { max-height: 22mm; }
+}

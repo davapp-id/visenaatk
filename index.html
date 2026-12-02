@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kasir Visena</title>
+  <meta name="description" content="Aplikasi kasir toko Visena — ATK, Fotocopy & Perlengkapan Sekolah">
+  <meta name="theme-color" content="#21384A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kasir Visena">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tw.css?v=1.0.0">
+  <link rel="stylesheet" href="css/app.css?v=1.0.0">
+</head>
+<body class="bg-background text-on-background antialiased font-body guest">
+
+  <!-- Layar pembuka (hilang begitu aplikasi siap) -->
+  <div id="splash" class="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-gutter-sm">
+    <svg class="w-12 h-12 text-primary" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 9L19.5 32L33 9" stroke="currentColor" stroke-width="5.5" stroke-linecap="square"/></svg>
+    <span class="font-display text-display-lg-mobile text-primary tracking-tight">VISENA</span>
+    <span class="spinner spinner-dark mt-2" aria-label="Memuat"></span>
+  </div>
+
+  <div id="shell" class="min-h-screen lg:flex">
+    <!-- Sidebar desktop -->
+    <aside id="sidebar" class="app-only hidden lg:flex w-[220px] shrink-0 bg-primary text-on-primary flex-col justify-between py-gutter-lg sticky top-0 h-screen">
+      <div class="flex flex-col gap-gutter-lg min-h-0">
+        <div class="px-gutter-lg flex items-center gap-gutter-sm">
+          <span class="brand-logo w-8 h-8 inline-flex items-center justify-center" data-logo="light"></span>
+          <span id="side-brand" class="font-display text-headline-md text-on-primary tracking-tight truncate">VISENA</span>
+        </div>
+        <nav aria-label="Menu utama" class="flex flex-col gap-1 overflow-y-auto">
+          <a href="#/kasir" data-nav="kasir" class="side-link"><i data-lucide="calculator"></i><span>Kasir</span></a>
+          <a href="#/dashboard" data-nav="dashboard" data-owner class="side-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+          <a href="#/riwayat" data-nav="riwayat" class="side-link"><i data-lucide="receipt"></i><span>Riwayat</span></a>
+          <a href="#/pengeluaran" data-nav="pengeluaran" data-owner class="side-link"><i data-lucide="wallet"></i><span>Pengeluaran</span></a>
+          <a href="#/produk" data-nav="produk" data-owner class="side-link"><i data-lucide="package"></i><span>Produk &amp; Stok</span></a>
+          <a href="#/layanan" data-nav="layanan" data-owner class="side-link"><i data-lucide="printer"></i><span>Layanan Fotocopy</span></a>
+          <a href="#/laporan" data-nav="laporan" data-owner class="side-link"><i data-lucide="bar-chart-3"></i><span>Laporan</span></a>
+          <a href="#/pengaturan" data-nav="pengaturan" data-owner class="side-link"><i data-lucide="settings"></i><span>Pengaturan</span></a>
+          <a href="#/lainnya" data-nav="lainnya" class="side-link" data-kasir-only><i data-lucide="more-horizontal"></i><span>Lainnya</span></a>
+        </nav>
+      </div>
+      <div class="px-gutter-lg pt-gutter-md border-t border-on-primary/15 flex flex-col gap-1">
+        <span id="side-user" class="text-label-sm text-on-primary/70 truncate"></span>
+        <button type="button" data-action="logout" class="flex items-center gap-3 py-2 text-on-primary/80 hover:text-on-primary">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span class="font-label text-label-md">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <main id="app" class="flex-1 min-w-0"></main>
+    </div>
+  </div>
+
+  <!-- Navigasi bawah (HP) -->
+  <nav id="bottomnav" aria-label="Navigasi utama" class="app-only lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline px-gutter-xs pt-1.5 grid grid-cols-5 bottom-safe">
+    <a href="#/kasir" data-nav="kasir" class="bn-link"><span class="bn-ind"></span><i data-lucide="calculator" class="w-5 h-5"></i><span>Kasir</span></a>
+    <a href="#/dashboard" data-nav="dashboard" data-owner class="bn-link"><span class="bn-ind"></span><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Dashboard</span></a>
+    <a href="#/riwayat" data-nav="riwayat" class="bn-link"><span class="bn-ind"></span><i data-lucide="receipt" class="w-5 h-5"></i><span>Riwayat</span></a>
+    <a href="#/laporan" data-nav="laporan" data-owner class="bn-link"><span class="bn-ind"></span><i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Laporan</span></a>
+    <a href="#/lainnya" data-nav="lainnya" class="bn-link"><span class="bn-ind"></span><i data-lucide="more-horizontal" class="w-5 h-5"></i><span>Lainnya</span></a>
+  </nav>
+
+  <div id="toasts" class="fixed top-3 inset-x-0 z-[60] flex flex-col items-center gap-2 px-3 pointer-events-none" aria-live="polite"></div>
+  <div id="layer"></div>
+  <div id="print-area" aria-hidden="true"></div>
+
+  <script src="js/config.js?v=1.0.0" defer></script>
+  <script src="js/icons.js?v=1.0.0" defer></script>
+  <script src="js/core.js?v=1.0.0" defer></script>
+  <script src="js/printer.js?v=1.0.0" defer></script>
+  <script src="js/pages.js?v=1.0.0" defer></script>
+  <script src="js/pages2.js?v=1.0.0" defer></script>
+  <script src="js/app.js?v=1.0.0" defer></script>
+  <script src="pwa.js?v=1.0.0" defer></script>
+</body>
+</html>
