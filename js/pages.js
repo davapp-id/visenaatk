@@ -556,7 +556,7 @@ registerPage('sukses', {
   init(el) {
     el.addEventListener('click', (e) => {
       const lt = AppState.lastTrx; if (!lt) return;
-      if (e.target.closest('[data-print]')) Printer.print(lt.trx, { pending: lt.pending });
+      const pb = e.target.closest('[data-print]'); if (pb) busy(pb, () => Printer.print(lt.trx, { pending: lt.pending }), 'Mencetak...');
       if (e.target.closest('[data-wa]')) waSheet(lt.trx);
       if (e.target.closest('[data-new]')) go('kasir');
     });
@@ -650,7 +650,7 @@ registerPage('riwayat', {
       </div>
       ${canCancel ? `<button type="button" data-cancel class="mt-gutter-sm w-full h-12 rounded-md border border-error text-error font-label text-label-md inline-flex items-center justify-center gap-1.5">${ic('x-circle')}<span>Batalkan Transaksi</span></button>` : ''}`);
     s.el.addEventListener('click', async (e) => {
-      if (e.target.closest('[data-print]')) Printer.print(t, { copy: true, pending: t._pending });
+      const pb = e.target.closest('[data-print]'); if (pb) busy(pb, () => Printer.print(t, { copy: true, pending: t._pending }), 'Mencetak...');
       if (e.target.closest('[data-wa]')) waSheet(t);
       const c = e.target.closest('[data-cancel]');
       if (c) {

@@ -784,8 +784,17 @@ registerPage('pengaturan', {
       <div><span class="lbl">Ukuran Kertas</span><div class="seg grid-cols-2" data-seg="ukuran_kertas"><button type="button" data-v="58">58 mm</button><button type="button" data-v="80">80 mm</button></div></div>
       <div class="flex items-center justify-between gap-gutter-sm py-1"><span class="text-body-md text-primary">Tampilkan logo di struk</span><button type="button" data-sw="tampil_logo" role="switch" class="switch" aria-label="Tampilkan logo"></button></div>
       <div><label class="lbl">Awalan No. Struk</label><input data-k="prefix_struk" maxlength="6" class="inp font-keypad uppercase"></div>
-      <div><span class="lbl">Cara Cetak</span><div class="seg grid-cols-2" data-seg="metode_cetak"><button type="button" data-v="browser">Dialog cetak (USB/laptop)</button><button type="button" data-v="rawbt">RawBT (Bluetooth HP)</button></div>
-        <p class="text-body-sm text-on-surface-variant mt-1">RawBT: pasang aplikasi <b>RawBT</b> dari Play Store, pasangkan printer Bluetooth di dalamnya, lalu tombol Cetak langsung mencetak.</p></div>
+      <div><span class="lbl">Cara Cetak</span><div class="seg grid-cols-3" data-seg="metode_cetak"><button type="button" data-v="bluetooth">Bluetooth langsung</button><button type="button" data-v="browser">Dialog cetak</button><button type="button" data-v="rawbt">RawBT</button></div>
+        <p data-cetak-hint class="text-body-sm text-on-surface-variant mt-1"></p></div>
+      <div data-btbox class="rounded-md border border-outline bg-background p-3 flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm"><span data-bt-ic class="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0"></span>
+          <div class="min-w-0 flex-1"><p class="font-label text-label-md text-primary">Printer Bluetooth</p><p data-bt-st class="text-body-sm text-on-surface-variant"></p></div></div>
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" data-bt-pick class="h-10 rounded-md bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center gap-1">${ic('bluetooth', 'w-3.5 h-3.5')}<span>Pilih Printer</span></button>
+          <button type="button" data-bt-test class="h-10 rounded-md border border-primary text-primary font-label text-label-sm inline-flex items-center justify-center gap-1">${ic('printer', 'w-3.5 h-3.5')}<span>Tes Cetak</span></button>
+          <button type="button" data-bt-forget class="h-10 rounded-md border border-outline text-error font-label text-label-sm inline-flex items-center justify-center gap-1">${ic('unplug', 'w-3.5 h-3.5')}<span>Lupakan</span></button>
+        </div>
+      </div>
     </section>
     <section class="card p-gutter-md flex flex-col gap-gutter-sm">
       <h2 class="font-title text-title-md text-primary">Tanggal &amp; Waktu Struk</h2>
@@ -844,9 +853,25 @@ registerPage('pengaturan', {
       const ks = e.target.closest('[data-ksw]'); if (ks) { ks.setAttribute('aria-checked', ks.getAttribute('aria-checked') !== 'true'); return; }
       const kb = e.target.closest('[data-ksave]'); if (kb) { this.saveKasir(el, kb); return; }
       const rb = e.target.closest('[data-rebuild]'); if (rb) { confirmDlg({ title: 'Hitung ulang rekap?', msg: 'Seluruh rekap harian dihitung ulang dari data transaksi & pengeluaran. Aman dilakukan, butuh beberapa detik.', ok: 'Hitung ulang' }).then((y) => y && busy(rb, async () => { const r = await api('rebuildRekap', {}); if (!r.success) return toast(r.message, 'error'); dropDataCache(); toast(r.message, 'success'); }, 'Menghitung...')); return; }
+      const bp = e.target.closest('[data-bt-pick]'); if (bp) { busy(bp, async () => { try { await BT.pick(); toast('Tersambung ke ' + BT.name(), 'success'); } catch (x) { if (x.name !== 'NotFoundError') toast(x.message, 'error', 5000); } }, 'Mencari...'); return; }
+      const bt = e.target.closest('[data-bt-test]'); if (bt) { busy(bt, () => Printer.printBT(SAMPLE_TRX(), {}), 'Mencetak...'); return; }
+      if (e.target.closest('[data-bt-forget]')) { BT.forget(); toast('Printer dilupakan.', 'info'); return; }
       const sv = e.target.closest('[data-save]'); if (sv) this.save(el, sv);
     });
     $('[data-file]', el).addEventListener('change', (e) => this.uploadLogo(el, e.target));
+    window.addEventListener('bt:change', () => { if (!el.hidden && this.draft) this.paintBT(el); });
+  },
+  paintBT(el) {
+    const d = this.draft, m = d.metode_cetak || 'browser';
+    const hints = { bluetooth: 'Cetak langsung ke printer thermal Bluetooth dari Chrome (Android/laptop), tanpa aplikasi tambahan. Pilih printer sekali, berikutnya tersambung otomatis.', browser: 'Membuka jendela cetak browser — untuk printer USB/laptop. Atur kertas 58/80 mm dan margin None.', rawbt: 'Lewat aplikasi RawBT (Play Store) — cadangan bila printer hanya mendukung Bluetooth Classic.' };
+    $('[data-cetak-hint]', el).textContent = hints[m] || '';
+    $('[data-btbox]', el).hidden = m !== 'bluetooth';
+    const ok = BT.supported(), con = BT.connected(), nm = BT.name();
+    $('[data-bt-st]', el).textContent = !ok ? 'Browser ini tidak mendukung Bluetooth langsung (iPhone/Firefox). Pakai Chrome di Android atau laptop.' : con ? 'Tersambung: ' + nm : nm ? 'Tersimpan: ' + nm + ' — tersambung otomatis saat mencetak' : 'Belum ada printer dipilih';
+    const icb = $('[data-bt-ic]', el); icb.className = 'w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ' + (con ? 'bg-success text-on-success' : 'bg-surface border border-outline text-on-surface-variant');
+    icb.innerHTML = ic(con ? 'bluetooth-connected' : 'bluetooth', 'w-4 h-4'); icons(icb);
+    $$('[data-bt-pick],[data-bt-test]', el).forEach((b) => { if (b.dataset.busy !== '1') b.disabled = !ok; });
+    $('[data-bt-forget]', el).disabled = !nm;
   },
   paint(el, fromInput) {
     const d = this.draft;
@@ -862,6 +887,7 @@ registerPage('pengaturan', {
     $('[data-plbl]', el).textContent = (d.ukuran_kertas === '80' ? '80' : '58') + ' mm';
     const t = SAMPLE_TRX(); t.no_struk = `${(d.prefix_struk || 'VSN').toUpperCase()}-${t.no_struk.split('-').slice(1).join('-')}`;
     $('[data-preview]', el).innerHTML = Printer.html(t, d);
+    this.paintBT(el);
   },
   async uploadLogo(el, input) {
     const f = input.files[0]; input.value = ''; if (!f) return;

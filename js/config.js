@@ -4,5 +4,5 @@
    ============================================================ */
 window.APP_CONFIG = {
   GAS_URL: 'https://script.google.com/macros/s/AKfycbwgL6lTgi2AIM42F9syorNNXhqKfYGbNPbmNMcQXQCzEcJXgYXJL2jPsWjLUjenT7yZVQ/exec',
-  VERSION: '1.0.1'
+  VERSION: '1.0.2'
 };

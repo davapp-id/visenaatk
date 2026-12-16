@@ -118,8 +118,23 @@ const Printer = {
     const b64 = btoa(bin);
     location.href = 'intent:base64,' + b64 + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
   },
+  /** Cetak langsung ke printer thermal Bluetooth (BLE) lewat Web Bluetooth — tanpa aplikasi tambahan. */
+  async printBT(trx, opt = {}) {
+    if (!BT.supported()) { toast('Browser ini belum bisa Bluetooth langsung (pakai Chrome di Android/laptop). Dialihkan ke dialog cetak.', 'warning', 4500); return this.printBrowser(trx, opt); }
+    try {
+      const bytes = await this.escpos(trx, opt);
+      await BT.ensure();
+      await BT.write(bytes);
+      toast('Struk terkirim ke ' + (BT.name() || 'printer'), 'success', 1800);
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') toast('Pemilihan printer dibatalkan.', 'info');
+      else toast('Gagal mencetak via Bluetooth: ' + (e && e.message ? e.message : e) + '. Pastikan printer menyala & dekat.', 'error', 5000);
+    }
+  },
   print(trx, opt = {}) {
-    if ((AppState.settings || {}).metode_cetak === 'rawbt' && /Android/i.test(navigator.userAgent)) return this.printRawBT(trx, opt);
+    const m = (AppState.settings || {}).metode_cetak;
+    if (m === 'bluetooth') return this.printBT(trx, opt);
+    if (m === 'rawbt' && /Android/i.test(navigator.userAgent)) return this.printRawBT(trx, opt);
     return this.printBrowser(trx, opt);
   },
 
@@ -146,3 +161,81 @@ function waSheet(trx) {
   s.el.querySelector('[data-send]').onclick = send;
   s.el.querySelector('[data-wa]').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
 }
+
+/* =====================================================================
+   BT — koneksi printer thermal Bluetooth Low Energy (Web Bluetooth)
+   Didukung Chrome/Edge di Android, Windows, Mac, ChromeOS. Tidak di iPhone.
+   ===================================================================== */
+const BT = {
+  dev: null, ch: null, noResp: false,
+  // layanan umum printer thermal BLE (58/80 mm) — dipakai agar karakteristiknya bisa dibaca
+  SERVICES: [0x18f0, 0xff00, 0xffe0, 0xfee7, 0xae30, 0xae00, 0x1812,
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ffe5-0000-1000-8000-00805f9b34fb'],
+  supported() { return !!(navigator.bluetooth && window.isSecureContext); },
+  saved() { return Store.get('bt_printer', null); },
+  name() { return (this.dev && this.dev.name) || (this.saved() || {}).name || ''; },
+  connected() { return !!(this.ch && this.dev && this.dev.gatt && this.dev.gatt.connected); },
+  timeout(p, ms, msg) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]); },
+  /** Pilih printer (wajib dari klik pengguna). */
+  async pick() {
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: this.SERVICES });
+    await this.attach(dev);
+    Store.set('bt_printer', { id: dev.id, name: dev.name || 'Printer Bluetooth' });
+    window.dispatchEvent(new Event('bt:change'));
+    return dev;
+  },
+  async attach(dev) {
+    this.dev = dev; this.ch = null;
+    if (!dev._kvBound) { dev._kvBound = true; dev.addEventListener('gattserverdisconnected', () => { this.ch = null; window.dispatchEvent(new Event('bt:change')); }); }
+    const server = await this.timeout(dev.gatt.connect(), 12000, 'Printer tidak merespons (pastikan menyala & tidak tersambung ke HP lain)');
+    const services = await server.getPrimaryServices();
+    let best = null;
+    for (const sv of services) {
+      let chars = []; try { chars = await sv.getCharacteristics(); } catch (e) { continue; }
+      for (const c of chars) {
+        if (c.properties.writeWithoutResponse || c.properties.write) {
+          if (!best || (c.properties.writeWithoutResponse && !best.properties.writeWithoutResponse)) best = c;
+        }
+      }
+      if (best && best.properties.writeWithoutResponse) break;
+    }
+    if (!best) throw new Error('Printer ini tidak membuka jalur cetak BLE. Kemungkinan hanya Bluetooth Classic — pakai RawBT');
+    this.ch = best; this.noResp = !!best.properties.writeWithoutResponse;
+    window.dispatchEvent(new Event('bt:change'));
+  },
+  /** Sambung ulang otomatis ke printer terakhir; bila tidak bisa, minta pilih printer. */
+  async ensure() {
+    if (this.connected()) return;
+    if (this.dev) { try { await this.attach(this.dev); return; } catch (e) { /* lanjut */ } }
+    const sv = this.saved();
+    if (sv && navigator.bluetooth.getDevices) {
+      try {
+        const d = (await navigator.bluetooth.getDevices()).find((x) => x.id === sv.id);
+        if (d) { await this.attach(d); return; }
+      } catch (e) { /* lanjut ke pilih manual */ }
+    }
+    await this.pick();
+  },
+  async write(bytes) {
+    let size = Store.get('bt_chunk', this.noResp ? 100 : 180);
+    for (let i = 0; i < bytes.length;) {
+      const part = bytes.slice(i, i + size);
+      try {
+        if (this.noResp && this.ch.writeValueWithoutResponse) await this.ch.writeValueWithoutResponse(part);
+        else if (this.ch.writeValueWithResponse) await this.ch.writeValueWithResponse(part);
+        else await this.ch.writeValue(part);
+      } catch (e) {
+        if (size > 20) { size = 20; Store.set('bt_chunk', 20); continue; }   // printer berpaket kecil → ulangi bagian ini
+        throw e;
+      }
+      i += size;
+      if (this.noResp) await new Promise((r) => setTimeout(r, size > 20 ? 18 : 6));
+    }
+  },
+  forget() {
+    try { if (this.dev && this.dev.gatt.connected) this.dev.gatt.disconnect(); } catch (e) {}
+    try { if (this.dev && this.dev.forget) this.dev.forget(); } catch (e) {}
+    this.dev = null; this.ch = null; Store.del('bt_printer'); Store.del('bt_chunk');
+    window.dispatchEvent(new Event('bt:change'));
+  }
+};

@@ -5,7 +5,7 @@
    • Update berversi       → naikkan VERSION (pakai scripts/bump_version.py)
    Letakkan file ini di ROOT aplikasi (satu folder dengan index.html).
    ========================================================================== */
-const VERSION = 'kasir-visena-v1.0.1';            // ← NAIKKAN setiap kali file frontend berubah
+const VERSION = 'kasir-visena-v1.0.2';            // ← NAIKKAN setiap kali file frontend berubah
 const SPA = true;                        // true = 1 halaman (routing #), false = banyak halaman .html
 const OFFLINE_PAGE = 'offline.html';     // cadangan bila halaman belum pernah di-cache
 
@@ -15,16 +15,16 @@ const SHELL = [
   'index.html',
   'manifest.webmanifest',
   'offline.html',
-  'pwa.js?v=1.0.1',
-  'css/tw.css?v=1.0.1',
-  'css/app.css?v=1.0.1',
-  'js/config.js?v=1.0.1',
-  'js/icons.js?v=1.0.1',
-  'js/core.js?v=1.0.1',
-  'js/printer.js?v=1.0.1',
-  'js/pages.js?v=1.0.1',
-  'js/pages2.js?v=1.0.1',
-  'js/app.js?v=1.0.1',
+  'pwa.js?v=1.0.2',
+  'css/tw.css?v=1.0.2',
+  'css/app.css?v=1.0.2',
+  'js/config.js?v=1.0.2',
+  'js/icons.js?v=1.0.2',
+  'js/core.js?v=1.0.2',
+  'js/printer.js?v=1.0.2',
+  'js/pages.js?v=1.0.2',
+  'js/pages2.js?v=1.0.2',
+  'js/app.js?v=1.0.2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',

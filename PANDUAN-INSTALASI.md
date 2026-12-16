@@ -82,10 +82,17 @@ Data contoh (5 barang dan 8 layanan) boleh diubah atau dinonaktifkan.
 - **Android (Chrome):** buka alamat aplikasi, ketuk menu ⋮, lalu **Instal aplikasi**. Bisa juga lewat tombol **Instal aplikasi** di menu *Lainnya*.
 - **iPhone (Safari):** ketuk **Bagikan ⬆︎**, lalu **Tambahkan ke Layar Utama**.
 
-**Printer thermal Bluetooth (disarankan untuk HP Android)**
+**Printer thermal Bluetooth — langsung tanpa aplikasi tambahan (disarankan)**
+1. Nyalakan printer. Kalau printer sudah dipasangkan (pairing) di Setelan Bluetooth HP, tidak masalah — tidak perlu di-unpair.
+2. Buka Kasir Visena di **Chrome** (Android atau laptop), lalu **Pengaturan → Cara Cetak: Bluetooth langsung**, dan klik **Simpan Perubahan**.
+3. Klik **Pilih Printer**, pilih nama printer dari daftar (mis. RPP02N, MTP-II, PT-210), lalu **Tes Cetak**.
+4. Selesai. Tombol **Cetak Struk** sekarang langsung mencetak. Saat aplikasi dibuka lagi, printer tersambung otomatis; kalau Chrome meminta memilih ulang, cukup pilih printer yang sama.
+- Fitur ini bekerja untuk printer yang mendukung **Bluetooth Low Energy (BLE)** — kebanyakan printer thermal 58/80 mm keluaran baru. Kalau printer tidak muncul di daftar atau muncul pesan "hanya Bluetooth Classic", pakai cara RawBT di bawah.
+- Tidak tersedia di iPhone/iPad (Safari tidak mendukung Bluetooth dari web).
+
+**Cadangan: lewat aplikasi RawBT (untuk printer Bluetooth Classic)**
 1. Pasang aplikasi **RawBT** dari Play Store, lalu pasangkan printer Bluetooth di dalam RawBT.
-2. Di Kasir Visena, buka **Pengaturan**, pilih **Cara Cetak: RawBT (Bluetooth HP)**, lalu Simpan.
-3. Tombol **Cetak Struk** sekarang langsung mencetak, lengkap dengan logo hitam-putih.
+2. Di Kasir Visena, buka **Pengaturan**, pilih **Cara Cetak: RawBT**, lalu Simpan.
 
 **Printer USB / laptop:** pilih **Cara Cetak: Dialog cetak**. Saat jendela cetak muncul, pilih printer thermal, atur kertas ke 58/80 mm, dan margin ke **None**.
 
